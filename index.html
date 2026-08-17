@@ -1,0 +1,2263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Timer</title>
+
+<meta name="description" content="A minimal glassmorphism timer.">
+<meta name="theme-color" content="#08090d">
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #08090d;
+    --panel: rgba(255,255,255,.055);
+    --panel-hover: rgba(255,255,255,.085);
+    --border: rgba(255,255,255,.11);
+    --text: #f5f6fa;
+    --muted: #8c909c;
+    --ring: #ffffff;
+    --danger: #ff6b6b;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    overflow: hidden;
+    color: var(--text);
+    background:
+        radial-gradient(
+            circle at 50% 45%,
+            rgba(255,255,255,.075),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 10% 100%,
+            rgba(92,115,255,.10),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 100% 0%,
+            rgba(150,100,255,.07),
+            transparent 25%
+        ),
+        var(--bg);
+
+    font-family:
+        -apple-system,
+        BlinkMacSystemFont,
+        "SF Pro Display",
+        "Segoe UI",
+        sans-serif;
+}
+
+/* BACKGROUND */
+
+.background {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.orb {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: .08;
+    animation: drift 15s ease-in-out infinite alternate;
+}
+
+.orb.one {
+    background: #7d8cff;
+    top: -300px;
+    left: -250px;
+}
+
+.orb.two {
+    background: #ffffff;
+    right: -300px;
+    bottom: -300px;
+    animation-delay: -5s;
+}
+
+@keyframes drift {
+    from {
+        transform: translate(0,0);
+    }
+
+    to {
+        transform: translate(100px,50px);
+    }
+}
+
+/* APP */
+
+.app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    padding: 18px;
+    gap: 18px;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+    height: calc(100vh - 36px);
+    padding: 22px;
+
+    border: 1px solid var(--border);
+    border-radius: 28px;
+
+    background: var(--panel);
+
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+
+    display: flex;
+    flex-direction: column;
+
+    box-shadow:
+        inset 0 1px rgba(255,255,255,.06),
+        0 25px 80px rgba(0,0,0,.25);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    font-size: 17px;
+    font-weight: 650;
+    margin-bottom: 28px;
+}
+
+.logo-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: white;
+    box-shadow: 0 0 15px white;
+}
+
+.section-title {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin: 5px 5px 10px;
+}
+
+/* NEW TIMER BUTTON */
+
+.new-timer {
+    width: 100%;
+    padding: 13px 15px;
+
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 15px;
+
+    background: rgba(255,255,255,.09);
+    color: white;
+
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: .2s;
+}
+
+.new-timer:hover {
+    background: rgba(255,255,255,.14);
+    transform: translateY(-1px);
+}
+
+/* TIMER LIST */
+
+.timer-list {
+    margin-top: 20px;
+    overflow-y: auto;
+    flex: 1;
+    padding-right: 3px;
+}
+
+.timer-list::-webkit-scrollbar {
+    width: 3px;
+}
+
+.timer-list::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,.15);
+    border-radius: 10px;
+}
+
+.timer-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+
+    padding: 12px;
+    margin-bottom: 7px;
+
+    border: 1px solid transparent;
+    border-radius: 14px;
+
+    background: transparent;
+
+    color: white;
+    cursor: pointer;
+
+    transition: .18s;
+}
+
+.timer-item:hover {
+    background: rgba(255,255,255,.055);
+}
+
+.timer-item.active {
+    background: rgba(255,255,255,.085);
+    border-color: rgba(255,255,255,.09);
+}
+
+.timer-info {
+    flex: 1;
+    text-align: left;
+    min-width: 0;
+}
+
+.timer-name {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.timer-duration {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.delete-timer {
+    opacity: 0;
+    width: 27px;
+    height: 27px;
+
+    border: 0;
+    border-radius: 8px;
+
+    background: rgba(255,100,100,.1);
+    color: #ff8d8d;
+
+    cursor: pointer;
+}
+
+.timer-item:hover .delete-timer {
+    opacity: 1;
+}
+
+/* SIDEBAR FOOTER */
+
+.sidebar-footer {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.6;
+    padding-top: 15px;
+}
+
+/* MAIN */
+
+.main {
+    min-width: 0;
+    height: calc(100vh - 36px);
+
+    border: 1px solid var(--border);
+    border-radius: 28px;
+
+    background: rgba(255,255,255,.035);
+
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+}
+
+/* TOPBAR */
+
+.topbar {
+    height: 70px;
+    padding: 0 25px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.current-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.current-state {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.top-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.icon-button {
+    width: 37px;
+    height: 37px;
+
+    border-radius: 12px;
+
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,.045);
+
+    color: #cfd2da;
+
+    cursor: pointer;
+    transition: .18s;
+}
+
+.icon-button:hover {
+    background: var(--panel-hover);
+    color: white;
+}
+
+/* TIMER */
+
+.timer-zone {
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 0;
+}
+
+.ring {
+    width: min(57vh, 490px);
+    height: min(57vh, 490px);
+
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ring svg {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    transform: rotate(-90deg);
+}
+
+.ring-track {
+    fill: none;
+    stroke: rgba(255,255,255,.055);
+    stroke-width: 4;
+}
+
+.ring-progress {
+    fill: none;
+    stroke: white;
+    stroke-width: 4;
+
+    stroke-linecap: round;
+
+    transition:
+        stroke-dashoffset .35s linear,
+        filter .3s;
+}
+
+.ring.running .ring-progress {
+    filter:
+        drop-shadow(0 0 7px rgba(255,255,255,.75))
+        drop-shadow(0 0 18px rgba(255,255,255,.25));
+}
+
+/* MOVING DOT */
+
+.ring-dot {
+    position: absolute;
+
+    width: 12px;
+    height: 12px;
+
+    border-radius: 50%;
+
+    background: white;
+
+    box-shadow:
+        0 0 12px white,
+        0 0 30px rgba(255,255,255,.55);
+
+    transform:
+        rotate(calc(var(--progress) * 360deg))
+        translateY(calc(min(28.5vh, 245px) * -1));
+
+    transition: transform .35s linear;
+}
+
+/* TIME */
+
+.time-container {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.time {
+    font-size: clamp(55px, 8vw, 88px);
+
+    font-weight: 250;
+    letter-spacing: -5px;
+
+    font-variant-numeric: tabular-nums;
+
+    user-select: none;
+}
+
+.time-subtitle {
+    margin-top: 5px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* CONTROLS */
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin-top: 26px;
+}
+
+.control {
+    width: 48px;
+    height: 48px;
+
+    border-radius: 50%;
+
+    border: 1px solid var(--border);
+
+    background: rgba(255,255,255,.055);
+
+    color: white;
+
+    cursor: pointer;
+
+    transition: .18s;
+}
+
+.control:hover {
+    background: rgba(255,255,255,.11);
+}
+
+.play {
+    width: 72px;
+    height: 72px;
+
+    background: white;
+    color: #08090d;
+
+    border: none;
+
+    font-size: 13px;
+    font-weight: 650;
+
+    box-shadow:
+        0 12px 40px rgba(0,0,0,.3),
+        0 0 30px rgba(255,255,255,.08);
+}
+
+.play:hover {
+    transform: scale(1.045);
+}
+
+/* QUICK ADD */
+
+.quick-add {
+    margin-top: 18px;
+
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.quick {
+    border: 1px solid rgba(255,255,255,.07);
+    background: rgba(255,255,255,.035);
+
+    color: var(--muted);
+
+    padding: 7px 10px;
+
+    border-radius: 100px;
+
+    font-size: 10px;
+
+    cursor: pointer;
+
+    transition: .18s;
+}
+
+.quick:hover {
+    color: white;
+    background: rgba(255,255,255,.08);
+}
+
+/* BOTTOM */
+
+.bottom {
+    height: 65px;
+
+    padding: 0 25px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.keys {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+kbd {
+    padding: 4px 7px;
+
+    border-radius: 6px;
+
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,255,255,.08);
+
+    color: #b7bbc5;
+
+    font-family: inherit;
+}
+
+/* MODAL */
+
+.overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: 50;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: rgba(0,0,0,.58);
+
+    backdrop-filter: blur(14px);
+
+    opacity: 0;
+    pointer-events: none;
+
+    transition: .22s;
+}
+
+.overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal {
+    width: min(92vw, 430px);
+
+    padding: 27px;
+
+    border-radius: 25px;
+
+    background: rgba(23,25,31,.88);
+
+    border: 1px solid rgba(255,255,255,.13);
+
+    box-shadow:
+        0 35px 100px rgba(0,0,0,.55);
+
+    transform: translateY(10px) scale(.97);
+
+    transition: .22s;
+}
+
+.overlay.show .modal {
+    transform: translateY(0) scale(1);
+}
+
+.modal-title {
+    font-size: 20px;
+    font-weight: 550;
+}
+
+.modal-description {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+    margin-bottom: 23px;
+}
+
+.field-label {
+    display: block;
+
+    color: var(--muted);
+
+    font-size: 10px;
+
+    margin-bottom: 7px;
+}
+
+.name-input {
+    width: 100%;
+
+    padding: 13px 14px;
+
+    border-radius: 12px;
+
+    background: rgba(255,255,255,.055);
+
+    border: 1px solid rgba(255,255,255,.1);
+
+    color: white;
+
+    outline: none;
+
+    font: inherit;
+    font-size: 13px;
+}
+
+.name-input:focus {
+    border-color: rgba(255,255,255,.25);
+}
+
+/* TIME INPUTS */
+
+.time-inputs {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 9px;
+
+    margin-top: 17px;
+}
+
+.time-input {
+    width: 100%;
+
+    padding: 15px 5px;
+
+    text-align: center;
+
+    border-radius: 12px;
+
+    background: rgba(255,255,255,.055);
+
+    border: 1px solid rgba(255,255,255,.1);
+
+    color: white;
+
+    outline: none;
+
+    font-size: 22px;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.time-input:focus {
+    border-color: rgba(255,255,255,.25);
+}
+
+.input-unit {
+    text-align: center;
+
+    color: var(--muted);
+
+    font-size: 9px;
+
+    margin-top: 5px;
+}
+
+/* MODAL ACTIONS */
+
+.modal-actions {
+    display: flex;
+    gap: 8px;
+
+    margin-top: 23px;
+}
+
+.modal-btn {
+    flex: 1;
+
+    padding: 12px;
+
+    border-radius: 12px;
+
+    border: 1px solid var(--border);
+
+    background: rgba(255,255,255,.055);
+
+    color: white;
+
+    cursor: pointer;
+}
+
+.modal-btn.primary {
+    background: white;
+    color: #08090d;
+    border: none;
+    font-weight: 600;
+}
+
+/* FINISHED */
+
+.app.finished .ring {
+    animation: finishPulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes finishPulse {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.025);
+    }
+}
+
+/* EMPTY */
+
+.empty {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+    text-align: center;
+    padding: 20px 5px;
+}
+
+/* MOBILE */
+
+@media (max-width: 800px) {
+
+    body {
+        overflow: auto;
+    }
+
+    .app {
+        height: auto;
+        min-height: 100vh;
+
+        display: block;
+
+        padding: 10px;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    .main {
+        height: calc(100vh - 20px);
+        min-height: 620px;
+        border-radius: 25px;
+    }
+
+    .ring {
+        width: min(78vw, 430px);
+        height: min(78vw, 430px);
+    }
+
+    .ring-dot {
+        transform:
+            rotate(calc(var(--progress) * 360deg))
+            translateY(calc(min(39vw, 215px) * -1));
+    }
+
+    .bottom {
+        padding: 0 17px;
+    }
+}
+
+@media (max-height: 700px) and (min-width: 801px) {
+
+    .ring {
+        width: min(47vh, 380px);
+        height: min(47vh, 380px);
+    }
+
+    .controls {
+        margin-top: 15px;
+    }
+
+    .quick-add {
+        margin-top: 10px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="background">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+</div>
+
+
+<div class="app" id="app">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span class="logo-dot"></span>
+            Timer
+        </div>
+
+        <button class="new-timer" id="newTimer">
+            + New Timer
+        </button>
+
+        <div class="section-title" style="margin-top:25px;">
+            My timers
+        </div>
+
+        <div class="timer-list" id="timerList"></div>
+
+        <div class="sidebar-footer">
+            Timers are saved locally on this device.
+            <br>
+            Nothing is uploaded.
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+        <header class="topbar">
+
+            <div>
+                <div class="current-name" id="currentName">
+                    Focus
+                </div>
+
+                <div class="current-state" id="currentState">
+                    Ready
+                </div>
+            </div>
+
+            <div class="top-actions">
+
+                <button
+                    class="icon-button"
+                    id="editTimer"
+                    title="Edit timer">
+                    ✎
+                </button>
+
+                <button
+                    class="icon-button"
+                    id="notifyButton"
+                    title="Notifications">
+                    ♢
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <section class="timer-zone">
+
+            <div class="ring" id="ring">
+
+                <svg viewBox="0 0 400 400">
+
+                    <circle
+                        class="ring-track"
+                        cx="200"
+                        cy="200"
+                        r="200">
+                    </circle>
+
+                    <circle
+                        class="ring-progress"
+                        id="ringProgress"
+                        cx="200"
+                        cy="200"
+                        r="200">
+                    </circle>
+
+                </svg>
+
+                <div
+                    class="ring-dot"
+                    id="ringDot">
+                </div>
+
+                <div class="time-container">
+
+                    <div
+                        class="time"
+                        id="time">
+                        25:00
+                    </div>
+
+                    <div class="time-subtitle">
+                        countdown
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="controls">
+
+                <button
+                    class="control"
+                    id="reset"
+                    title="Reset">
+                    ↻
+                </button>
+
+                <button
+                    class="control play"
+                    id="play">
+                    Start
+                </button>
+
+                <button
+                    class="control"
+                    id="add"
+                    title="Add 1 minute">
+                    +1
+                </button>
+
+            </div>
+
+
+            <div class="quick-add">
+
+                <button class="quick" data-add="30">
+                    +30s
+                </button>
+
+                <button class="quick" data-add="60">
+                    +1m
+                </button>
+
+                <button class="quick" data-add="300">
+                    +5m
+                </button>
+
+                <button class="quick" data-add="600">
+                    +10m
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <footer class="bottom">
+
+            <div class="keys">
+                <kbd>Space</kbd>
+                <span>start / pause</span>
+                <kbd>R</kbd>
+                <span>reset</span>
+            </div>
+
+            <span>
+                Local timer
+            </span>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- CREATE / EDIT TIMER -->
+
+<div class="overlay" id="overlay">
+
+    <div class="modal">
+
+        <div class="modal-title" id="modalTitle">
+            New Timer
+        </div>
+
+        <div class="modal-description">
+            Create a timer you can reuse anytime.
+        </div>
+
+
+        <label class="field-label">
+            TIMER NAME
+        </label>
+
+        <input
+            class="name-input"
+            id="timerName"
+            maxlength="40"
+            placeholder="e.g. Study Session"
+            autocomplete="off">
+
+
+        <div class="time-inputs">
+
+            <div>
+                <input
+                    class="time-input"
+                    id="hours"
+                    type="number"
+                    min="0"
+                    max="99"
+                    value="0">
+
+                <div class="input-unit">
+                    HOURS
+                </div>
+            </div>
+
+            <div>
+                <input
+                    class="time-input"
+                    id="minutes"
+                    type="number"
+                    min="0"
+                    max="59"
+                    value="25">
+
+                <div class="input-unit">
+                    MINUTES
+                </div>
+            </div>
+
+            <div>
+                <input
+                    class="time-input"
+                    id="seconds"
+                    type="number"
+                    min="0"
+                    max="59"
+                    value="0">
+
+                <div class="input-unit">
+                    SECONDS
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="modal-actions">
+
+            <button
+                class="modal-btn"
+                id="cancel">
+                Cancel
+            </button>
+
+            <button
+                class="modal-btn primary"
+                id="saveTimer">
+                Save Timer
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   TIMER APP
+========================================================= */
+
+const STORAGE_KEY = "timer_app_v2";
+
+const CIRCUMFERENCE =
+    2 * Math.PI * 200;
+
+
+const $ = id =>
+    document.getElementById(id);
+
+
+/* DOM */
+
+const app =
+    $("app");
+
+const ring =
+    $("ring");
+
+const ringProgress =
+    $("ringProgress");
+
+const ringDot =
+    $("ringDot");
+
+const timeDisplay =
+    $("time");
+
+const currentName =
+    $("currentName");
+
+const currentState =
+    $("currentState");
+
+const playButton =
+    $("play");
+
+const timerList =
+    $("timerList");
+
+const overlay =
+    $("overlay");
+
+const modalTitle =
+    $("modalTitle");
+
+const timerName =
+    $("timerName");
+
+const hoursInput =
+    $("hours");
+
+const minutesInput =
+    $("minutes");
+
+const secondsInput =
+    $("seconds");
+
+
+/* STATE */
+
+let timers = [];
+
+let currentTimerId = null;
+
+let totalSeconds = 25 * 60;
+
+let remainingSeconds = totalSeconds;
+
+let running = false;
+
+let interval = null;
+
+let editingId = null;
+
+
+/* =========================================================
+   STORAGE
+========================================================= */
+
+function loadData() {
+
+    try {
+
+        const saved =
+            JSON.parse(
+                localStorage.getItem(STORAGE_KEY)
+            );
+
+        if (saved && Array.isArray(saved.timers)) {
+
+            timers = saved.timers;
+
+            currentTimerId =
+                saved.currentTimerId || null;
+
+        }
+
+    } catch {
+
+        timers = [];
+
+    }
+
+
+    if (timers.length === 0) {
+
+        timers = [
+
+            {
+                id: crypto.randomUUID(),
+                name: "Focus",
+                duration: 25 * 60
+            },
+
+            {
+                id: crypto.randomUUID(),
+                name: "Short Break",
+                duration: 5 * 60
+            },
+
+            {
+                id: crypto.randomUUID(),
+                name: "Long Break",
+                duration: 15 * 60
+            }
+
+        ];
+
+    }
+
+
+    if (
+        !currentTimerId ||
+        !timers.some(t => t.id === currentTimerId)
+    ) {
+
+        currentTimerId =
+            timers[0].id;
+
+    }
+
+
+    saveData();
+
+}
+
+
+function saveData() {
+
+    localStorage.setItem(
+
+        STORAGE_KEY,
+
+        JSON.stringify({
+
+            timers,
+            currentTimerId
+
+        })
+
+    );
+
+}
+
+
+/* =========================================================
+   TIMER HELPERS
+========================================================= */
+
+function getCurrentTimer() {
+
+    return timers.find(
+        timer => timer.id === currentTimerId
+    );
+
+}
+
+
+function formatTime(seconds) {
+
+    const h =
+        Math.floor(seconds / 3600);
+
+    const m =
+        Math.floor(
+            (seconds % 3600) / 60
+        );
+
+    const s =
+        seconds % 60;
+
+
+    if (h > 0) {
+
+        return (
+            String(h).padStart(2,"0") +
+            ":" +
+            String(m).padStart(2,"0") +
+            ":" +
+            String(s).padStart(2,"0")
+        );
+
+    }
+
+
+    return (
+        String(m).padStart(2,"0") +
+        ":" +
+        String(s).padStart(2,"0")
+    );
+
+}
+
+
+function updateUI() {
+
+    timeDisplay.textContent =
+        formatTime(remainingSeconds);
+
+
+    const ratio =
+        totalSeconds > 0
+            ? remainingSeconds / totalSeconds
+            : 0;
+
+
+    const offset =
+        CIRCUMFERENCE *
+        (1 - ratio);
+
+
+    ringProgress.style.strokeDashoffset =
+        offset;
+
+
+    const progress =
+        1 - ratio;
+
+
+    ring.style.setProperty(
+        "--progress",
+        progress
+    );
+
+
+    const current =
+        getCurrentTimer();
+
+
+    if (current) {
+
+        currentName.textContent =
+            current.name;
+
+    }
+
+
+    document.title =
+        formatTime(remainingSeconds) +
+        " — Timer";
+
+
+    if (running) {
+
+        currentState.textContent =
+            "Running";
+
+        playButton.textContent =
+            "Pause";
+
+        ring.classList.add("running");
+
+    } else {
+
+        currentState.textContent =
+            remainingSeconds === 0
+                ? "Finished"
+                : "Ready";
+
+        playButton.textContent =
+            remainingSeconds === 0
+                ? "Done"
+                : "Start";
+
+        ring.classList.remove("running");
+
+    }
+
+}
+
+
+/* =========================================================
+   START / PAUSE
+========================================================= */
+
+function startTimer() {
+
+    if (remainingSeconds <= 0) {
+
+        resetTimer();
+
+    }
+
+
+    running = true;
+
+    ring.classList.add("running");
+
+    updateUI();
+
+
+    interval =
+        setInterval(() => {
+
+            remainingSeconds--;
+
+            updateUI();
+
+
+            if (remainingSeconds <= 0) {
+
+                finishTimer();
+
+            }
+
+        }, 1000);
+
+}
+
+
+function pauseTimer() {
+
+    running = false;
+
+    clearInterval(interval);
+
+    interval = null;
+
+    updateUI();
+
+}
+
+
+function toggleTimer() {
+
+    if (running) {
+
+        pauseTimer();
+
+    } else {
+
+        startTimer();
+
+    }
+
+}
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+function resetTimer() {
+
+    clearInterval(interval);
+
+    interval = null;
+
+    running = false;
+
+    const current =
+        getCurrentTimer();
+
+
+    if (current) {
+
+        totalSeconds =
+            current.duration;
+
+        remainingSeconds =
+            current.duration;
+
+    }
+
+
+    app.classList.remove("finished");
+
+    updateUI();
+
+}
+
+
+/* =========================================================
+   FINISH
+========================================================= */
+
+function finishTimer() {
+
+    clearInterval(interval);
+
+    interval = null;
+
+    running = false;
+
+    remainingSeconds = 0;
+
+    app.classList.add("finished");
+
+    updateUI();
+
+    playAlarm();
+
+    notifyFinished();
+
+}
+
+
+/* =========================================================
+   ADD TIME
+========================================================= */
+
+function addTime(seconds) {
+
+    remainingSeconds += seconds;
+
+    totalSeconds += seconds;
+
+    app.classList.remove("finished");
+
+    updateUI();
+
+}
+
+
+/* =========================================================
+   ALARM
+========================================================= */
+
+function playAlarm() {
+
+    try {
+
+        const AudioCtx =
+            window.AudioContext ||
+            window.webkitAudioContext;
+
+        const audio =
+            new AudioCtx();
+
+
+        const notes = [
+            [660,0],
+            [880,.18],
+            [1046,.36],
+            [880,.65]
+        ];
+
+
+        notes.forEach(
+            ([frequency, delay]) => {
+
+                const oscillator =
+                    audio.createOscillator();
+
+                const gain =
+                    audio.createGain();
+
+
+                oscillator.type =
+                    "sine";
+
+                oscillator.frequency.value =
+                    frequency;
+
+
+                gain.gain.setValueAtTime(
+                    0,
+                    audio.currentTime + delay
+                );
+
+
+                gain.gain.linearRampToValueAtTime(
+                    .18,
+                    audio.currentTime +
+                    delay +
+                    .025
+                );
+
+
+                gain.gain.exponentialRampToValueAtTime(
+                    .001,
+                    audio.currentTime +
+                    delay +
+                    .4
+                );
+
+
+                oscillator.connect(gain);
+
+                gain.connect(
+                    audio.destination
+                );
+
+
+                oscillator.start(
+                    audio.currentTime +
+                    delay
+                );
+
+
+                oscillator.stop(
+                    audio.currentTime +
+                    delay +
+                    .45
+                );
+
+            }
+        );
+
+    } catch {
+
+        console.log(
+            "Audio unavailable."
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   NOTIFICATIONS
+========================================================= */
+
+async function notifyFinished() {
+
+    if (
+        "Notification" in window &&
+        Notification.permission === "granted"
+    ) {
+
+        new Notification(
+            "Timer finished",
+            {
+                body:
+                    `${getCurrentTimer()?.name || "Timer"} is complete.`
+            }
+        );
+
+    }
+
+}
+
+
+$("notifyButton").addEventListener(
+    "click",
+    async () => {
+
+        if (!("Notification" in window)) {
+
+            alert(
+                "Notifications are not supported in this browser."
+            );
+
+            return;
+
+        }
+
+
+        if (
+            Notification.permission ===
+            "granted"
+        ) {
+
+            alert(
+                "Notifications are already enabled."
+            );
+
+            return;
+
+        }
+
+
+        await Notification.requestPermission();
+
+    }
+);
+
+
+/* =========================================================
+   TIMER LIST
+========================================================= */
+
+function renderTimerList() {
+
+    timerList.innerHTML = "";
+
+
+    if (timers.length === 0) {
+
+        timerList.innerHTML =
+            `<div class="empty">
+                No saved timers.<br>
+                Create your first one above.
+            </div>`;
+
+        return;
+
+    }
+
+
+    timers.forEach(timer => {
+
+        const item =
+            document.createElement("div");
+
+
+        item.className =
+            "timer-item" +
+            (
+                timer.id === currentTimerId
+                    ? " active"
+                    : ""
+            );
+
+
+        item.innerHTML = `
+
+            <div class="timer-info">
+
+                <div class="timer-name">
+                    ${escapeHTML(timer.name)}
+                </div>
+
+                <div class="timer-duration">
+                    ${formatTime(timer.duration)}
+                </div>
+
+            </div>
+
+            <button
+                class="delete-timer"
+                title="Delete">
+                ×
+            </button>
+
+        `;
+
+
+        item.addEventListener(
+            "click",
+            event => {
+
+                if (
+                    event.target.closest(
+                        ".delete-timer"
+                    )
+                ) {
+
+                    deleteTimer(timer.id);
+
+                    return;
+
+                }
+
+
+                selectTimer(timer.id);
+
+            }
+        );
+
+
+        timerList.appendChild(item);
+
+    });
+
+}
+
+
+function selectTimer(id) {
+
+    pauseTimer();
+
+    currentTimerId = id;
+
+    saveData();
+
+    resetTimer();
+
+    renderTimerList();
+
+}
+
+
+function deleteTimer(id) {
+
+    if (timers.length === 1) {
+
+        alert(
+            "You need at least one timer."
+        );
+
+        return;
+
+    }
+
+
+    const timer =
+        timers.find(
+            t => t.id === id
+        );
+
+
+    if (!timer) return;
+
+
+    if (
+        !confirm(
+            `Delete "${timer.name}"?`
+        )
+    ) {
+
+        return;
+
+    }
+
+
+    timers =
+        timers.filter(
+            t => t.id !== id
+        );
+
+
+    if (currentTimerId === id) {
+
+        currentTimerId =
+            timers[0].id;
+
+        resetTimer();
+
+    }
+
+
+    saveData();
+
+    renderTimerList();
+
+    updateUI();
+
+}
+
+
+/* =========================================================
+   CREATE / EDIT
+========================================================= */
+
+function openNewTimer() {
+
+    editingId = null;
+
+    modalTitle.textContent =
+        "New Timer";
+
+    timerName.value =
+        "";
+
+    hoursInput.value =
+        0;
+
+    minutesInput.value =
+        25;
+
+    secondsInput.value =
+        0;
+
+
+    overlay.classList.add("show");
+
+    setTimeout(
+        () => timerName.focus(),
+        100
+    );
+
+}
+
+
+function openEditTimer() {
+
+    const current =
+        getCurrentTimer();
+
+    if (!current) return;
+
+
+    editingId =
+        current.id;
+
+    modalTitle.textContent =
+        "Edit Timer";
+
+    timerName.value =
+        current.name;
+
+
+    const hours =
+        Math.floor(
+            current.duration / 3600
+        );
+
+    const minutes =
+        Math.floor(
+            (current.duration % 3600) / 60
+        );
+
+    const seconds =
+        current.duration % 60;
+
+
+    hoursInput.value =
+        hours;
+
+    minutesInput.value =
+        minutes;
+
+    secondsInput.value =
+        seconds;
+
+
+    overlay.classList.add("show");
+
+}
+
+
+function closeModal() {
+
+    overlay.classList.remove(
+        "show"
+    );
+
+}
+
+
+function saveTimer() {
+
+    const name =
+        timerName.value.trim() ||
+        "Untitled Timer";
+
+
+    const hours =
+        clamp(
+            Number(hoursInput.value) || 0,
+            0,
+            99
+        );
+
+    const minutes =
+        clamp(
+            Number(minutesInput.value) || 0,
+            0,
+            59
+        );
+
+    const seconds =
+        clamp(
+            Number(secondsInput.value) || 0,
+            0,
+            59
+        );
+
+
+    const duration =
+        hours * 3600 +
+        minutes * 60 +
+        seconds;
+
+
+    if (duration <= 0) {
+
+        alert(
+            "Set a timer longer than zero."
+        );
+
+        return;
+
+    }
+
+
+    if (editingId) {
+
+        const timer =
+            timers.find(
+                t => t.id === editingId
+            );
+
+
+        timer.name =
+            name;
+
+        timer.duration =
+            duration;
+
+
+        if (
+            editingId ===
+            currentTimerId
+        ) {
+
+            resetTimer();
+
+        }
+
+    } else {
+
+        const newTimer = {
+
+            id:
+                crypto.randomUUID(),
+
+            name,
+
+            duration
+
+        };
+
+
+        timers.push(
+            newTimer
+        );
+
+
+        currentTimerId =
+            newTimer.id;
+
+
+        resetTimer();
+
+    }
+
+
+    saveData();
+
+    renderTimerList();
+
+    updateUI();
+
+    closeModal();
+
+}
+
+
+/* =========================================================
+   EVENTS
+========================================================= */
+
+$("newTimer").addEventListener(
+    "click",
+    openNewTimer
+);
+
+
+$("editTimer").addEventListener(
+    "click",
+    openEditTimer
+);
+
+
+$("cancel").addEventListener(
+    "click",
+    closeModal
+);
+
+
+$("saveTimer").addEventListener(
+    "click",
+    saveTimer
+);
+
+
+$("play").addEventListener(
+    "click",
+    toggleTimer
+);
+
+
+$("reset").addEventListener(
+    "click",
+    resetTimer
+);
+
+
+$("add").addEventListener(
+    "click",
+    () => addTime(60)
+);
+
+
+/* Quick add buttons */
+
+document
+    .querySelectorAll(".quick")
+    .forEach(button => {
+
+        button.addEventListener(
+            "click",
+            () => {
+
+                addTime(
+                    Number(
+                        button.dataset.add
+                    )
+                );
+
+            }
+        );
+
+    });
+
+
+/* Close modal by clicking background */
+
+overlay.addEventListener(
+    "click",
+    event => {
+
+        if (
+            event.target === overlay
+        ) {
+
+            closeModal();
+
+        }
+
+    }
+);
+
+
+/* Keyboard shortcuts */
+
+document.addEventListener(
+    "keydown",
+    event => {
+
+        const tag =
+            document.activeElement.tagName;
+
+
+        if (
+            event.code === "Space" &&
+            tag !== "INPUT"
+        ) {
+
+            event.preventDefault();
+
+            toggleTimer();
+
+        }
+
+
+        if (
+            event.key.toLowerCase() === "r" &&
+            tag !== "INPUT"
+        ) {
+
+            resetTimer();
+
+        }
+
+
+        if (
+            event.key === "Escape"
+        ) {
+
+            closeModal();
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   UTILITIES
+========================================================= */
+
+function clamp(
+    value,
+    min,
+    max
+) {
+
+    return Math.min(
+        Math.max(
+            value,
+            min
+        ),
+        max
+    );
+
+}
+
+
+function escapeHTML(value) {
+
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+
+}
+
+
+/* =========================================================
+   INIT
+========================================================= */
+
+ringProgress.style.strokeDasharray =
+    CIRCUMFERENCE;
+
+
+loadData();
+
+renderTimerList();
+
+resetTimer();
+
+</script>
+
+</body>
+</html>
